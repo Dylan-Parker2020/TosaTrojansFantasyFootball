@@ -118,7 +118,7 @@ h3{font-size:22px}
 @media(max-width:480px){.hm{display:none}}
 </style>
 <nav class="tabs" aria-label="Sections"><div class="wrap" id="tabs">
-  <a href="#home">Home</a><a href="#seasons">Seasons</a><a href="#managers">Managers</a><a href="#h2h"><span class="lg">Head-to-head</span><span class="sm">H2H</span></a><a href="#records"><span class="lg">Record book</span><span class="sm">Records</span></a><a href="#drafts">Drafts</a><a href="#moves"><span class="lg">2026 moves</span><span class="sm">Moves</span></a><a href="#rosters">Rosters</a>
+  <a href="#home">Home</a><a href="#seasons">Seasons</a><a href="#managers">Managers</a><a href="#h2h"><span class="lg">Head-to-head</span><span class="sm">H2H</span></a><a href="#records"><span class="lg">Record book</span><span class="sm">Records</span></a><a href="#drafts">Drafts</a><a href="#moves"><span class="lg" data-my>2026 moves</span><span class="sm">Moves</span></a><a href="#rosters">Rosters</a>
 </div></nav>
 
 <style>
@@ -225,7 +225,7 @@ h3{font-size:22px}
 </style>
 
 <section class="view" id="v-moves">
-  <div class="vh"><div><h2>2026 moves</h2><p>Every trade and FAAB pickup logged this season.</p></div><select id="fMgr" aria-label="Filter by manager"></select></div>
+  <div class="vh"><div><h2 data-my>2026 moves</h2><p>Every trade and FAAB pickup logged this season.</p></div><select id="fMgr" aria-label="Filter by manager"></select></div>
   <div class="grid2">
     <div><h3>Trades</h3><div id="tList"></div></div>
     <div><h3>FAAB adds</h3><div id="fTop" class="sub" style="margin-bottom:8px"></div><div class="scroll"><table id="fTable"></table></div></div>
@@ -242,7 +242,7 @@ h3{font-size:22px}
 
 <section class="view" id="v-rosters">
   <div class="vh"><div><h2 id="roTitle">Weekly rosters</h2><p>Roster by week, as tracked in your rosters and injuries sheets. Notes like (B) and (1) are copied from the sheet.</p></div>
-    <div class="chips"><select id="roYear" aria-label="Season"><option>2026</option><option>2025</option></select><select id="roMgr" aria-label="Manager"></select></div></div>
+    <div class="chips"><select id="roYear" aria-label="Season"></select><select id="roMgr" aria-label="Manager"></select></div></div>
   <div class="scroll" id="roBody"></div>
 </section>
 <style>
@@ -282,6 +282,8 @@ function init(){
   }
   MGRS=[...new Set(G.flatMap(g=>[g.a,g.b]))].sort();
   state.year=YEARS.at(-1);state.dyear=Math.max(...Object.keys(D.drafts).map(Number));
+  if(D.movesYear)document.querySelectorAll('[data-my]').forEach(e=>e.textContent=e.textContent.replace(/\d{4}/,D.movesYear));
+  $('#roYear').innerHTML=Object.keys(D.weekly).sort().reverse().map(y=>`<option>${esc(y)}</option>`).join('');
   banners();home();
   $('#loadNote').textContent=`${G.length.toLocaleString()} games · ${YEARS.length} seasons on record`;
   window.addEventListener('hashchange',route);route();

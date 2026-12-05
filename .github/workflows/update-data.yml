@@ -1,0 +1,59 @@
+name: Update league data
+
+# Every Tuesday at about 6:15am Central (after Monday Night Football),
+# or any time from the Actions tab with "Run workflow".
+on:
+  schedule:
+    - cron: '17 12 * * 2'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install tools
+        run: pip install python-docx==1.1.2 openpyxl==3.1.5 requests==2.32.3
+
+      - name: Download the history folder from OneDrive
+        env:
+          ONEDRIVE_SHARE_URL: ${{ secrets.ONEDRIVE_SHARE_URL }}
+        run: python scripts/fetch_onedrive.py "$RUNNER_TEMP/history"
+
+      - name: Rebuild data.json
+        run: python scripts/build_data.py "$RUNNER_TEMP/history" data.json
+
+      - name: Publish if anything changed
+        id: commit
+        run: |
+          if git diff --quiet -- data.json; then
+            echo "No changes this week."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data.json
+            git commit -m "Weekly data update"
+            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Rebuild the website
+        if: steps.commit.outputs.changed == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds"

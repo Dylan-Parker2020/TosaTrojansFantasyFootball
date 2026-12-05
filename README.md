@@ -31,3 +31,15 @@ python3 -m http.server
 Then open http://localhost:8000.
 
 To publish it, turn on GitHub Pages for this repository (Settings → Pages → deploy from the `main` branch, root folder).
+
+## Weekly updates
+
+`.github/workflows/update-data.yml` runs every Tuesday morning (and on demand from the Actions tab with **Run workflow**). It:
+
+1. downloads the league history folder from OneDrive (`scripts/fetch_onedrive.py`),
+2. rebuilds `data.json` from the recaps and spreadsheets (`scripts/build_data.py`),
+3. commits `data.json` if anything changed, which republishes the site.
+
+The OneDrive share link is stored as the repository secret `ONEDRIVE_SHARE_URL` (Settings → Secrets and variables → Actions), never in the code. Keep the recap docs in their usual layout (headings like "NFL Week 5", "Post-Week 5 Standings", "Playoff Seeding", "Final Standings") so the rebuild can read them.
+
+To rebuild locally: `python scripts/build_data.py "<history folder>" data.json`
