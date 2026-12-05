@@ -40,6 +40,6 @@ To publish it, turn on GitHub Pages for this repository (Settings → Pages → 
 2. rebuilds `data.json` from the recaps and spreadsheets (`scripts/build_data.py`),
 3. commits `data.json` if anything changed, which republishes the site.
 
-The OneDrive share link is stored as the repository secret `ONEDRIVE_SHARE_URL` (Settings → Secrets and variables → Actions), never in the code. Keep the recap docs in their usual layout (headings like "NFL Week 5", "Post-Week 5 Standings", "Playoff Seeding", "Final Standings") so the rebuild can read them.
+Keep the recap docs in their usual layout (headings like "NFL Week 5", "Post-Week 5 Standings", "Playoff Seeding", "Final Standings") so the rebuild can read them.
 
 To rebuild locally: `python scripts/build_data.py "<history folder>" data.json`
