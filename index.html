@@ -47,6 +47,12 @@ button{font:inherit;color:inherit}
 .ban.live{background:linear-gradient(#2a6a43,#1d5534);color:#fff;outline:2px dashed rgba(255,255,255,.5);outline-offset:-6px}
 .ban.live .yr{color:var(--gold)}.ban.live .tm{color:#cfe3d6}
 @media(max-width:600px){.hero .wrap{padding-top:20px}.hero h1{font-size:32px}.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%}.facts div{font-size:11.5px;line-height:1.25}.facts b{font-size:20px}.rail{margin-top:16px}.banners{gap:7px;padding-bottom:18px}.ban{flex:0 0 68px;padding:9px 4px 24px}.ban .yr{font-size:19px}.ban .nm{font-size:13.5px;margin-top:4px}.ban .tm{display:none}}
+.ban.void{cursor:default}
+.ban.void:hover,.ban.void:focus-visible{transform:none}
+.ban.void .yr,.ban.void .nm{opacity:.55}
+.ban.void .tm{display:block;position:relative;z-index:1;background:#f6f2e6;border:1.5px solid #a50d24;border-radius:3px;padding:2px 3px;margin:8px 3px 0;color:#a50d24;font-weight:800;font-size:12px;text-transform:uppercase;line-height:1.15}
+.ban .x{position:absolute;inset:6px 4px 18px;background:linear-gradient(to top right,transparent calc(50% - 3px),#c8102e calc(50% - 3px),#c8102e calc(50% + 3px),transparent calc(50% + 3px)),linear-gradient(to bottom right,transparent calc(50% - 3px),#c8102e calc(50% - 3px),#c8102e calc(50% + 3px),transparent calc(50% + 3px));opacity:.85;pointer-events:none}
+@media(max-width:600px){.ban.void .tm{font-size:10px;margin-top:3px}}
 .ban::after{content:"";position:absolute;top:-6px;left:50%;width:2px;height:8px;background:#7d8a81}
 </style>
 <header class="hero">
@@ -287,9 +293,9 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-m]');if(a)
 
 /* ---------- banners & facts ---------- */
 function banners(){
-  const champs=[[2015,D.champ2015,'Season not on record'],...YEARS.filter(y=>CH[y]).map(y=>[y,CH[y],team(y,CH[y])])];
+  const champs=[[2015,D.champ2015,'Mickey Mouse ring'],...YEARS.filter(y=>CH[y]).map(y=>[y,CH[y],team(y,CH[y])])];
   const live=YEARS.filter(y=>!CH[y]).at(-1);
-  $('#banners').innerHTML=champs.map(([y,o,t])=>`<button class="ban" ${y>2015?`data-y="${y}"`:''} aria-label="${y} champion ${esc(o)}"><div class="yr">${y}</div><div class="nm">${esc(o)}</div><div class="tm">${esc(t)}</div></button>`).join('')+
+  $('#banners').innerHTML=champs.map(([y,o,t])=>y===2015?`<button class="ban void" aria-label="2015 ${esc(o)}, crossed out: Mickey Mouse ring"><div class="yr">${y}</div><div class="nm">${esc(o)}</div><div class="tm">${esc(t)}</div><span class="x" aria-hidden="true"></span></button>`:`<button class="ban" data-y="${y}" aria-label="${y} champion ${esc(o)}"><div class="yr">${y}</div><div class="nm">${esc(o)}</div><div class="tm">${esc(t)}</div></button>`).join('')+
     (live?`<button class="ban live" data-y="${live}"><div class="yr">${live}</div><div class="nm">In play</div><div class="tm">${D.seasons[live].teams} teams</div></button>`:'');
   const titles={};for(const[,o]of champs)titles[o]=(titles[o]||0)+1;
   const top=Object.entries(titles).sort((a,b)=>b[1]-a[1])[0];
