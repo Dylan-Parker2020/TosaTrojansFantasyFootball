@@ -46,7 +46,7 @@ button{font:inherit;color:inherit}
 .ban .tm{font-size:11px;line-height:1.25;margin-top:6px;color:#4c5e53;overflow-wrap:anywhere}
 .ban.live{background:linear-gradient(#2a6a43,#1d5534);color:#fff;outline:2px dashed rgba(255,255,255,.5);outline-offset:-6px}
 .ban.live .yr{color:var(--gold)}.ban.live .tm{color:#cfe3d6}
-@media(max-width:600px){.hero h1{font-size:34px}.facts{gap:14px 20px}.facts b{font-size:22px}.rail{margin-top:18px}}
+@media(max-width:600px){.hero .wrap{padding-top:20px}.hero h1{font-size:32px}.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%}.facts div{font-size:11.5px;line-height:1.25}.facts b{font-size:20px}.rail{margin-top:16px}.banners{gap:7px;padding-bottom:18px}.ban{flex:0 0 68px;padding:9px 4px 24px}.ban .yr{font-size:19px}.ban .nm{font-size:13.5px;margin-top:4px}.ban .tm{display:none}}
 .ban::after{content:"";position:absolute;top:-6px;left:50%;width:2px;height:8px;background:#7d8a81}
 </style>
 <header class="hero">
@@ -97,10 +97,22 @@ th.sort{cursor:pointer}th.sort:hover{color:var(--ink)}
 a.mlink{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;cursor:pointer}
 a.mlink:hover{text-decoration-color:var(--red)}
 .empty{color:var(--mute);padding:24px;text-align:center;border:1px dashed var(--line);border-radius:12px}
-@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.tabs a{padding:13px 10px 11px;font-size:17px}}
+.tabs .sm{display:none}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}
+.tabs .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:0 8px}
+.tabs a{padding:11px 2px 9px;font-size:16px;text-align:center;min-height:42px}
+.tabs .lg{display:none}.tabs .sm{display:inline}
+main{padding-top:20px}
+.vh{margin-bottom:14px}.vh>div{width:100%}
+.chips.row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*max(16px,4vw));padding-inline:max(16px,4vw);scroll-snap-type:x proximity}
+.chips.row .chip{flex:none;scroll-snap-align:start}
+.seg{margin:14px 0 10px}
+h3{font-size:22px}
+.panel{padding:14px}}
+@media(max-width:480px){.hm{display:none}}
 </style>
 <nav class="tabs" aria-label="Sections"><div class="wrap" id="tabs">
-  <a href="#home">Home</a><a href="#seasons">Seasons</a><a href="#managers">Managers</a><a href="#h2h">Head-to-head</a><a href="#records">Record book</a><a href="#drafts">Drafts</a><a href="#moves">2026 moves</a><a href="#rosters">Rosters</a>
+  <a href="#home">Home</a><a href="#seasons">Seasons</a><a href="#managers">Managers</a><a href="#h2h"><span class="lg">Head-to-head</span><span class="sm">H2H</span></a><a href="#records"><span class="lg">Record book</span><span class="sm">Records</span></a><a href="#drafts">Drafts</a><a href="#moves"><span class="lg">2026 moves</span><span class="sm">Moves</span></a><a href="#rosters">Rosters</a>
 </div></nav>
 
 <style>
@@ -143,15 +155,15 @@ a.mlink:hover{text-decoration-color:var(--red)}
 </section>
 
 <section class="view" id="v-seasons">
-  <div class="vh"><div><h2 id="sTitle">Seasons</h2><p id="sSub"></p></div><div class="chips" id="sYears"></div></div>
+  <div class="vh"><div><h2 id="sTitle">Seasons</h2><p id="sSub"></p></div><div class="chips row" id="sYears"></div></div>
   <div id="sChamp"></div>
   <div class="stats" id="sStats"></div>
-  <div class="seg" id="sWeeks" aria-label="Week"></div>
+  <div class="seg chips row" id="sWeeks" aria-label="Week"></div>
   <div class="grid2" id="sBody"></div>
 </section>
 
 <section class="view" id="v-managers">
-  <div class="vh"><div><h2 id="mTitle">Managers</h2><p id="mSub"></p></div><div class="chips" id="mList"></div></div>
+  <div class="vh"><div><h2 id="mTitle">Managers</h2><p id="mSub"></p></div><div class="chips row" id="mList"></div></div>
   <div id="mBody"></div>
 </section>
 <style>
@@ -170,7 +182,7 @@ a.mlink:hover{text-decoration-color:var(--red)}
 </style>
 
 <section class="view" id="v-h2h">
-  <div class="vh"><div><h2>Head-to-head</h2><p>Every matchup since 2016. Read across: the row manager's record against the column. Tap a cell for every game.</p></div><div class="chips" id="hFilter"></div></div>
+  <div class="vh"><div><h2>Head-to-head</h2><p>Every matchup since 2016. Read across: the row manager's record against the column. Tap a cell for every game.</p></div><div class="chips row" id="hFilter"></div></div>
   <div class="scroll"><table id="hTable" class="mx"></table></div>
   <div id="hGames" style="margin-top:22px"></div>
 </section>
@@ -184,15 +196,15 @@ a.mlink:hover{text-decoration-color:var(--red)}
 </style>
 
 <section class="view" id="v-records">
-  <div class="vh"><div><h2>Record book</h2><p>Computed from every score in the season recaps (2016 to 2026 so far). Weekly lists count regular season unless noted.</p></div><div class="chips" id="rFilter"></div></div>
+  <div class="vh"><div><h2>Record book</h2><p>Computed from every score in the season recaps (2016 to 2026 so far). Weekly lists count regular season unless noted.</p></div><div class="chips row" id="rFilter"></div></div>
   <div class="grid3" id="rBody"></div>
   <h3 style="margin-top:30px">All-time standings</h3>
   <div class="scroll"><table id="rAll"></table></div>
 </section>
 
 <section class="view" id="v-drafts">
-  <div class="vh"><div><h2 id="dTitle">Drafts</h2><p id="dSub"></p></div><div class="chips" id="dYears"></div></div>
-  <div class="chips" id="dLegend" style="margin-bottom:14px"></div>
+  <div class="vh"><div><h2 id="dTitle">Drafts</h2><p id="dSub"></p></div><div class="chips row" id="dYears"></div></div>
+  <div class="chips row" id="dLegend" style="margin-bottom:14px"></div>
   <div class="scroll" id="dBoard"></div>
   <div id="dExtra" style="margin-top:24px"></div>
 </section>
@@ -296,8 +308,8 @@ function standings(y,upto){
 function lastPlayed(y){let m=0;for(const w of D.seasons[y].weeks)if(w.g.some(g=>g[1]!=null))m=w.w;return m}
 function stTable(rows,y,seedN){
   const div=D.seasons[y].div;const hasDiv=Object.keys(div).length;
-  return `<thead><tr><th class="n">#</th><th>Team</th>${hasDiv?'<th>Div</th>':''}<th class="n">W-L-T</th><th class="n">Pct</th><th class="n">PF</th><th class="n">PA</th><th class="n">Strk</th></tr></thead><tbody>`+
-  rows.map((r,i)=>`<tr${seedN&&i===seedN-1?' style="box-shadow:inset 0 -2px var(--red)"':''}><td class="n">${i+1}</td><td>${mlink(r.o)}<span class="tm">${esc(r.team)}</span></td>${hasDiv?`<td>${esc(div[r.o]||'')}</td>`:''}<td class="n">${rec(r.w,r.l,r.t)}</td><td class="n">${p3(pct(r.w,r.l,r.t))}</td><td class="n">${f2(r.pf)}</td><td class="n">${f2(r.pa)}</td><td class="n ${r.st[0]==='W'?'w':'l'}">${r.st}</td></tr>`).join('')+'</tbody>';
+  return `<thead><tr><th class="n">#</th><th>Team</th>${hasDiv?'<th>Div</th>':''}<th class="n">W-L-T</th><th class="n hm">Pct</th><th class="n">PF</th><th class="n hm">PA</th><th class="n">Strk</th></tr></thead><tbody>`+
+  rows.map((r,i)=>`<tr${seedN&&i===seedN-1?' style="box-shadow:inset 0 -2px var(--red)"':''}><td class="n">${i+1}</td><td>${mlink(r.o)}<span class="tm">${esc(r.team)}</span></td>${hasDiv?`<td>${esc(div[r.o]||'')}</td>`:''}<td class="n">${rec(r.w,r.l,r.t)}</td><td class="n hm">${p3(pct(r.w,r.l,r.t))}</td><td class="n">${f2(r.pf)}</td><td class="n hm">${f2(r.pa)}</td><td class="n ${r.st[0]==='W'?'w':'l'}">${r.st}</td></tr>`).join('')+'</tbody>';
 }
 function gameCard(a,as,at,b,bs,bt,sa,sb){
   const played=as!=null&&bs!=null;
@@ -332,7 +344,7 @@ function seasons(){
   $('#sWeeks').innerHTML=opts.map(([v,l])=>`<button class="chip" data-sw="${v}" aria-pressed="${String(v)===String(state.week)}">${l}</button>`).join('');
   const wk=state.week;let h='';
   if(wk==='final'){
-    h=`<div style="grid-column:1/-1"><h3>Final standings</h3><div class="scroll"><table><thead><tr><th class="n">Finish</th><th>Team</th><th class="n">Record</th><th class="n">PF</th><th class="n">PA</th><th class="n">Seed</th></tr></thead><tbody>${f.map(r=>{const sd=S.seed.findIndex(e=>e[0]===r[1])+1;return `<tr${r[0]===1?' class="me"':''}><td class="n">${r[0]===1?'<span class="cup">★</span> ':''}${r[0]}</td><td>${mlink(r[1])}<span class="tm">${esc(r[2])}</span></td><td class="n">${esc(r[3])}</td><td class="n">${f2(r[4])}</td><td class="n">${f2(r[5])}</td><td class="n">${sd||''}</td></tr>`}).join('')}</tbody></table></div></div>`;
+    h=`<div style="grid-column:1/-1"><h3>Final standings</h3><div class="scroll"><table><thead><tr><th class="n">Finish</th><th>Team</th><th class="n">Record</th><th class="n">PF</th><th class="n hm">PA</th><th class="n">Seed</th></tr></thead><tbody>${f.map(r=>{const sd=S.seed.findIndex(e=>e[0]===r[1])+1;return `<tr${r[0]===1?' class="me"':''}><td class="n">${r[0]===1?'<span class="cup">★</span> ':''}${r[0]}</td><td>${mlink(r[1])}<span class="tm">${esc(r[2])}</span></td><td class="n">${esc(r[3])}</td><td class="n">${f2(r[4])}</td><td class="n hm">${f2(r[5])}</td><td class="n">${sd||''}</td></tr>`}).join('')}</tbody></table></div></div>`;
   }else if(wk==='po'){
     h=S.po.map(p=>`<div style="grid-column:1/-1"><h3>${RND[p.r]} <span class="sub">NFL week ${p.nfl}</span></h3><div class="bk">${['wb','wcl','cl'].filter(k=>p[k]?.length).map(k=>`<div><h4>${KIND[k]}</h4><div class="games" style="grid-template-columns:minmax(0,1fr)">${p[k].map(g=>gameCard(g[0],g[1],g[2],g[4],g[5],g[6],g[3],g[7])).join('')}</div></div>`).join('')}</div></div>`).join('');
   }else{
@@ -494,6 +506,8 @@ function rosters(){
 $('#roYear').addEventListener('change',()=>{$('#roMgr').value='';rosters()});$('#roMgr').addEventListener('change',rosters);
 
 /* ---------- router ---------- */
+function centerChips(){for(const r of document.querySelectorAll('.view.on .chips.row')){const c=r.querySelector('[aria-pressed=true]');if(c&&r.scrollWidth>r.clientWidth)r.scrollLeft=c.offsetLeft-r.clientWidth/2+c.offsetWidth/2}}
+document.addEventListener('click',e=>{if(e.target.closest('.chip,[data-m],[data-y]'))requestAnimationFrame(centerChips)});
 const VIEWS={home:()=>{},seasons,managers,h2h,records,drafts,moves,rosters};
 function route(){
   const v=VIEWS[location.hash.slice(1)]?location.hash.slice(1):'home';
@@ -501,6 +515,7 @@ function route(){
   document.querySelectorAll('#tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));
   document.querySelector(`#tabs a[href="#${v}"]`)?.scrollIntoView({block:'nearest',inline:'nearest'});
   VIEWS[v]();
+  centerChips();
   const t=document.querySelector('.tabs').offsetTop;if(window.scrollY>t)window.scrollTo({top:t});
 }
 }
