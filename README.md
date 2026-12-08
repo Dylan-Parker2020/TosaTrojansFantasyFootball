@@ -34,7 +34,7 @@ To publish it, turn on GitHub Pages for this repository (Settings → Pages → 
 
 ## Weekly updates
 
-`.github/workflows/update-data.yml` runs every Tuesday morning (and on demand from the Actions tab with **Run workflow**). It:
+`.github/workflows/update-data.yml` runs every Tuesday at 6:00am and 5:00pm Central (and on demand from the Actions tab with **Run workflow**). It:
 
 1. downloads the league history folder from OneDrive (`scripts/fetch_onedrive.py`),
 2. rebuilds `data.json` from the recaps and spreadsheets (`scripts/build_data.py`),
