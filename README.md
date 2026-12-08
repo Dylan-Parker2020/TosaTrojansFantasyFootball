@@ -42,6 +42,19 @@ Luck measures how much a manager's record differs from what their scores deserve
 
 The rankings tab sorts managers from unruckiest to luckiest, all-time or for one season, and lists the unruckiest losses (big scores that still lost) and the luckiest wins (low scores that still won). Each manager's page also shows their all-time luck and all-play win %. In the Seasons tab, each week has a **Robbed this week** note for the highest score that lost and a **Got away with one** note for the lowest score that won. All luck numbers use regular-season games only.
 
+#### Injury-adjusted rankings
+
+Below the main rankings, a second table adds injuries for the seasons whose roster sheets track them (2025 onward).
+
+- **Injured**: a player marked out on the roster sheet that week, shown as "(1)", "(2)" and so on, or "(IR)". Byes don't count. The sheets don't record starting lineups, so bench players count too.
+- **Cost of an injury**: the page measures it from the scores themselves. It compares every score with that manager's season average, adjusts for how high-scoring the week was, and fits how much lower scores ran with each extra injured player. For 2025 and 2026 it comes out to about 1.4 points per injured player per week.
+- **Healthy scores**: each injured player adds that cost back to the team's score, and the all-play comparison is replayed with those healthy scores.
+- **Schedule luck**: the same number as the main table, for these seasons.
+- **Injury luck**: the change in expected wins once everyone is healthy. Negative means injuries cost a manager wins. Positive means they gained wins because rivals were hurt.
+- **Total**: schedule and injury luck together, which is actual wins minus what a fully healthy roster should have won.
+
+The table also shows each manager's injured player-weeks, estimated points lost, and how many injured players their opponents had. Injury effects are small next to normal week-to-week swings, so treat these as estimates.
+
 ### 4. Rivalry pages (Head-to-head)
 
 Tap any square in the grid, or pick two managers from the menus under it, to see their full rivalry: the all-time series score, regular-season and playoff records, current and longest streaks, average score per meeting, each side's biggest win, the closest game, and every meeting with team names and scores. The swap button flips which manager is shown first. The page opens on the most-played rivalry in the league.
