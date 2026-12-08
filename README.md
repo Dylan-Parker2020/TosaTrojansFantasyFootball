@@ -25,8 +25,8 @@ Until the regular season ends, the bracket is a projection: "if the season ended
 
 ### 2. Hall of Shame
 
-- **Last-place banners**: the team that finished last each season, hung like the champion banners.
-- **Most last-place finishes**: who has finished last most often, and when.
+- **Last-place banners**: last place in this league is the worst regular-season record, the bottom of each season's final playoff seeding (ties broken the way the seeding breaks them). Each banner shows that team and its record, hung like the champion banners.
+- **Most last-place finishes**: who has had the worst regular-season record most often, and when.
 - **Week's lowest score, most times**: how many regular-season weeks each manager had the lowest score in the league.
 - **Lowest scores ever** and **worst beatdowns taken**: the worst single scores and biggest losing margins. These use regular-season games only, because some consolation playoff games were recorded as 0.00.
 - **Worst seasons**: the worst regular-season records, with points per game to break ties.

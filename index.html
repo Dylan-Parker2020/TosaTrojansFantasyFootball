@@ -254,7 +254,7 @@ h3{font-size:22px}
 </section>
 
 <section class="view" id="v-shame">
-  <div class="vh"><div><h2>Hall of Shame</h2><p>Last-place finishes, the week&#39;s worst scores, and the top seeds who folded. Computed from every recap since 2016.</p></div></div>
+  <div class="vh"><div><h2>Hall of Shame</h2><p>Last place is the worst regular-season record, the bottom of each year&#39;s final seeding. Plus the week&#39;s worst scores and the top seeds who folded.</p></div></div>
   <div class="shrail"><div class="shbars" id="shBanners" aria-label="Last place by year"></div></div>
   <div class="grid3" id="shBody"></div>
 </section>
@@ -704,8 +704,8 @@ $('#uYears').addEventListener('click',e=>{const b=e.target.closest('[data-uy]');
 
 /* ---------- hall of shame ---------- */
 function shame(){
-  const last=YEARS.map(y=>{const f=D.seasons[y].final;if(!f.length)return null;const r=f.reduce((m,x)=>x[0]>m[0]?x:m);return{y,o:r[1],t:r[2],rec:r[3],n:f.length}}).filter(Boolean);
-  $('#shBanners').innerHTML=last.map(x=>`<button class="shb" data-y="${x.y}" aria-label="${x.y} last place ${esc(x.o)}"><div class="yr">${x.y}</div><div class="nm">${esc(x.o)}</div><div class="tm">${esc(x.t)}</div><div class="rk">${ord(x.n)} of ${x.n}</div></button>`).join('');
+  const last=YEARS.map(y=>{const sd=D.seasons[y].seed;if(!sd.length)return null;const r=sd.at(-1);return{y,o:r[0],t:r[1]||team(y,r[0]),rec:rec(r[2],r[3],r[4]||0),n:sd.length}}).filter(Boolean);
+  $('#shBanners').innerHTML=last.map(x=>`<button class="shb" data-y="${x.y}" aria-label="${x.y} last place ${esc(x.o)}"><div class="yr">${x.y}</div><div class="nm">${esc(x.o)}</div><div class="tm">${esc(x.t)}</div><div class="rk">${esc(x.rec)}</div></button>`).join('');
   const cnt={};for(const x of last)(cnt[x.o]??=[]).push(x.y);
   const reg=G.filter(g=>g.k==='reg');
   const wk={};for(const g of reg){const k=g.y+'-'+g.w;(wk[k]??=[]).push([g.a,g.as,g],[g.b,g.bs,g])}
@@ -719,7 +719,7 @@ function shame(){
   const panel=(t,sub,rows)=>`<div class="panel"><h3>${t}</h3>${sub?`<p class="sub" style="margin:0 0 6px">${sub}</p>`:''}<table><tbody>${rows.join('')}</tbody></table></div>`;
   const row=(i,a,b)=>`<tr><td class="n" style="color:var(--mute)">${i}</td><td>${a}</td><td class="n">${b}</td></tr>`;
   $('#shBody').innerHTML=[
-    panel('Most last-place finishes','',Object.entries(cnt).sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0])).map(([o,ys],i)=>row(i+1,mlink(o),`<b>${ys.length}</b><span class="tm">${ys.join(', ')}</span>`))),
+    panel('Most last-place finishes','Worst regular-season record.',Object.entries(cnt).sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0])).map(([o,ys],i)=>row(i+1,mlink(o),`<b>${ys.length}</b><span class="tm">${ys.join(', ')}</span>`))),
     panel('Week&#39;s lowest score, most times','Regular-season weeks where nobody scored less.',Object.entries(lowest).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([o,n],i)=>row(i+1,mlink(o),`<b>${n}</b>`))),
     panel('Lowest scores ever','Regular season.',[...sc].sort((a,b)=>a.s-b.s).slice(0,10).map((r,i)=>row(i+1,`${mlink(r.o)}<span class="tm">${r.s<r.os?'lost':'won'} vs ${esc(r.op)}</span>`,`<b>${f2(r.s)}</b><span class="tm">${when(r.g)}</span>`))),
     panel('Worst beatdowns taken','Biggest regular-season losing margins.',[...sc].filter(r=>r.s<r.os).sort((a,b)=>(b.os-b.s)-(a.os-a.s)).slice(0,10).map((r,i)=>row(i+1,`${mlink(r.o)}<span class="tm">to ${esc(r.op)}</span>`,`<b>−${f2(r.os-r.s)}</b><span class="tm">${when(r.g)}</span>`))),
