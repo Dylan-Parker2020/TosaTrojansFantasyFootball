@@ -406,7 +406,15 @@ function standings(y,upto){
   for(const w of S.weeks){if(w.w>upto)break;for(const g of w.g){if(g[1]==null||g[4]==null)continue;
     for(const[o,s,t,os]of[[g[0],g[1],g[2],g[4]],[g[3],g[4],g[5],g[1]]]){const r=T[o]??={o,w:0,l:0,t:0,pf:0,pa:0,st:'',team:''};r.team=t;r.pf+=s;r.pa+=os;
       const res=s>os?'W':s<os?'L':'T';r[res==='W'?'w':res==='L'?'l':'t']++;r.st=r.st[0]===res?res+(+r.st.slice(1)+1):res+1;}}}
-  return Object.values(T).sort((a,b)=>pct(b.w,b.l,b.t)-pct(a.w,a.l,a.t)||b.pf-a.pf);
+  // Ties on record: head-to-head among the tied teams first, then points for.
+  const H={};for(const w of S.weeks){if(w.w>upto)break;for(const g of w.g){if(g[1]==null||g[4]==null)continue;
+    const r=g[1]>g[4]?1:g[1]<g[4]?0:.5;(H[g[0]]??={})[g[3]]??=[];H[g[0]][g[3]].push(r);(H[g[3]]??={})[g[0]]??=[];H[g[3]][g[0]].push(1-r)}}
+  const rows=Object.values(T).sort((a,b)=>pct(b.w,b.l,b.t)-pct(a.w,a.l,a.t));
+  const out=[];for(let i=0;i<rows.length;){let j=i;const p=pct(rows[i].w,rows[i].l,rows[i].t);while(j<rows.length&&pct(rows[j].w,rows[j].l,rows[j].t)===p)j++;
+    const grp=rows.slice(i,j);const names=grp.map(r=>r.o);
+    for(const r of grp){let w=0,n=0;for(const o of names)if(o!==r.o)for(const x of(H[r.o]?.[o]||[])){w+=x;n++}r.h2h=n?w/n:.5;r.h2hn=n}
+    grp.sort((a,b)=>b.h2h-a.h2h||b.pf-a.pf);out.push(...grp);i=j}
+  return out;
 }
 function lastPlayed(y){let m=0;for(const w of D.seasons[y].weeks)if(w.g.some(g=>g[1]!=null))m=w.w;return m}
 function stTable(rows,y,seedN){
@@ -451,7 +459,7 @@ function home(){
   bracket();
   const y=YEARS.at(-1),lp=lastPlayed(y),rows=standings(y,lp);
   $('#liveTitle').textContent=`${y} standings`;
-  $('#liveSub').textContent=`After week ${lp} of ${D.seasons[y].weeks.length}. Top 8 make the winner's bracket (red line).`;
+  $('#liveSub').textContent=`After week ${lp} of ${D.seasons[y].weeks.length}. Ties broken by head-to-head, then points for. Top 8 make the winner's bracket (red line).`;
   $('#liveTable').innerHTML=stTable(rows,y,8);
   const nxt=D.seasons[y].weeks.find(w=>w.w===lp+1);
   if(nxt){$('#nextTitle').textContent=`Week ${nxt.w} matchups`;$('#nextGames').innerHTML=nxt.g.map(g=>gameCard(g[0],null,team(y,g[0]),g[3],null,team(y,g[3]))).join('')}
