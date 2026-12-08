@@ -1,10 +1,16 @@
 name: Update league data
 
-# Every Tuesday at about 6:15am Central (after Monday Night Football),
-# or any time from the Actions tab with "Run workflow".
+# Every Tuesday at 6:00am and 5:00pm Central, or any time from the
+# Actions tab with "Run workflow".
+# GitHub schedules run in UTC, so each time is listed for both
+# daylight time (CDT, UTC-5) and standard time (CST, UTC-6); the
+# "when" job lets only the one that matches today's Central time run.
 on:
   schedule:
-    - cron: '17 12 * * 2'
+    - cron: '0 11 * * 2'   # 6am CDT
+    - cron: '0 12 * * 2'   # 6am CST
+    - cron: '0 22 * * 2'   # 5pm CDT
+    - cron: '0 23 * * 2'   # 5pm CST
   workflow_dispatch:
 
 permissions:
@@ -16,7 +22,28 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  when:
+    runs-on: ubuntu-latest
+    outputs:
+      go: ${{ steps.check.outputs.go }}
+    steps:
+      - id: check
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          offset=$(TZ=America/Chicago date +%z)
+          case "$SCHEDULE" in
+            "") go=true ;;
+            "0 11 * * 2"|"0 22 * * 2") [ "$offset" = "-0500" ] && go=true || go=false ;;
+            "0 12 * * 2"|"0 23 * * 2") [ "$offset" = "-0600" ] && go=true || go=false ;;
+            *) go=true ;;
+          esac
+          echo "Central offset $offset, schedule '$SCHEDULE', run: $go"
+          echo "go=$go" >> "$GITHUB_OUTPUT"
+
   update:
+    needs: when
+    if: needs.when.outputs.go == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -40,13 +67,13 @@ jobs:
         id: commit
         run: |
           if git diff --quiet -- data.json; then
-            echo "No changes this week."
+            echo "No changes since the last update."
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add data.json
-            git commit -m "Weekly data update"
+            git commit -m "Data update"
             git push
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
