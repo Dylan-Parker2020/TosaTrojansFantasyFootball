@@ -316,8 +316,8 @@ function standings(y,upto){
 function lastPlayed(y){let m=0;for(const w of D.seasons[y].weeks)if(w.g.some(g=>g[1]!=null))m=w.w;return m}
 function stTable(rows,y,seedN){
   const div=D.seasons[y].div;const hasDiv=Object.keys(div).length;
-  return `<thead><tr><th class="n">#</th><th>Team</th>${hasDiv?'<th>Div</th>':''}<th class="n">W-L-T</th><th class="n hm">Pct</th><th class="n">PF</th><th class="n hm">PA</th><th class="n">Strk</th></tr></thead><tbody>`+
-  rows.map((r,i)=>`<tr${seedN&&i===seedN-1?' style="box-shadow:inset 0 -2px var(--red)"':''}><td class="n">${i+1}</td><td>${mlink(r.o)}<span class="tm">${esc(r.team)}</span></td>${hasDiv?`<td>${esc(div[r.o]||'')}</td>`:''}<td class="n">${rec(r.w,r.l,r.t)}</td><td class="n hm">${p3(pct(r.w,r.l,r.t))}</td><td class="n">${f2(r.pf)}</td><td class="n hm">${f2(r.pa)}</td><td class="n ${r.st[0]==='W'?'w':'l'}">${r.st}</td></tr>`).join('')+'</tbody>';
+  return `<thead><tr><th class="n">#</th><th>Team</th>${hasDiv?'<th>Div</th>':''}<th class="n">W-L-T</th><th class="n hm">Pct</th><th class="n">PF</th><th class="n">PA</th><th class="n">Strk</th></tr></thead><tbody>`+
+  rows.map((r,i)=>`<tr${seedN&&i===seedN-1?' style="box-shadow:inset 0 -2px var(--red)"':''}><td class="n">${i+1}</td><td>${mlink(r.o)}<span class="tm">${esc(r.team)}</span></td>${hasDiv?`<td>${esc(div[r.o]||'')}</td>`:''}<td class="n">${rec(r.w,r.l,r.t)}</td><td class="n hm">${p3(pct(r.w,r.l,r.t))}</td><td class="n">${f2(r.pf)}</td><td class="n">${f2(r.pa)}</td><td class="n ${r.st[0]==='W'?'w':'l'}">${r.st}</td></tr>`).join('')+'</tbody>';
 }
 function gameCard(a,as,at,b,bs,bt,sa,sb){
   const played=as!=null&&bs!=null;
@@ -352,7 +352,7 @@ function seasons(){
   $('#sWeeks').innerHTML=opts.map(([v,l])=>`<button class="chip" data-sw="${v}" aria-pressed="${String(v)===String(state.week)}">${l}</button>`).join('');
   const wk=state.week;let h='';
   if(wk==='final'){
-    h=`<div style="grid-column:1/-1"><h3>Final standings</h3><div class="scroll"><table><thead><tr><th class="n">Finish</th><th>Team</th><th class="n">Record</th><th class="n">PF</th><th class="n hm">PA</th><th class="n">Seed</th></tr></thead><tbody>${f.map(r=>{const sd=S.seed.findIndex(e=>e[0]===r[1])+1;return `<tr${r[0]===1?' class="me"':''}><td class="n">${r[0]===1?'<span class="cup">★</span> ':''}${r[0]}</td><td>${mlink(r[1])}<span class="tm">${esc(r[2])}</span></td><td class="n">${esc(r[3])}</td><td class="n">${f2(r[4])}</td><td class="n hm">${f2(r[5])}</td><td class="n">${sd||''}</td></tr>`}).join('')}</tbody></table></div></div>`;
+    h=`<div style="grid-column:1/-1"><h3>Final standings</h3><div class="scroll"><table><thead><tr><th class="n">Finish</th><th>Team</th><th class="n">Record</th><th class="n">PF</th><th class="n">PA</th><th class="n">Seed</th></tr></thead><tbody>${f.map(r=>{const sd=S.seed.findIndex(e=>e[0]===r[1])+1;return `<tr${r[0]===1?' class="me"':''}><td class="n">${r[0]===1?'<span class="cup">★</span> ':''}${r[0]}</td><td>${mlink(r[1])}<span class="tm">${esc(r[2])}</span></td><td class="n">${esc(r[3])}</td><td class="n">${f2(r[4])}</td><td class="n">${f2(r[5])}</td><td class="n">${sd||''}</td></tr>`}).join('')}</tbody></table></div></div>`;
   }else if(wk==='po'){
     h=S.po.map(p=>`<div style="grid-column:1/-1"><h3>${RND[p.r]} <span class="sub">NFL week ${p.nfl}</span></h3><div class="bk">${['wb','wcl','cl'].filter(k=>p[k]?.length).map(k=>`<div><h4>${KIND[k]}</h4><div class="games" style="grid-template-columns:minmax(0,1fr)">${p[k].map(g=>gameCard(g[0],g[1],g[2],g[4],g[5],g[6],g[3],g[7])).join('')}</div></div>`).join('')}</div></div>`).join('');
   }else{
