@@ -105,8 +105,8 @@ a.mlink:hover{text-decoration-color:var(--red)}
 .empty{color:var(--mute);padding:24px;text-align:center;border:1px dashed var(--line);border-radius:12px}
 .tabs .sm{display:none}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}
-.tabs .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:0 8px}
-.tabs a{padding:11px 2px 9px;font-size:16px;text-align:center;min-height:42px}
+.tabs .wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:0 6px}
+.tabs a{padding:11px 1px 9px;font-size:15px;text-align:center;min-height:42px}
 .tabs .lg{display:none}.tabs .sm{display:inline}
 main{padding-top:20px}
 .vh{margin-bottom:14px}.vh>div{width:100%}
@@ -118,7 +118,7 @@ h3{font-size:22px}
 @media(max-width:480px){.hm{display:none}}
 </style>
 <nav class="tabs" aria-label="Sections"><div class="wrap" id="tabs">
-  <a href="#home">Home</a><a href="#seasons">Seasons</a><a href="#managers">Managers</a><a href="#h2h"><span class="lg">Head-to-head</span><span class="sm">H2H</span></a><a href="#records"><span class="lg">Record book</span><span class="sm">Records</span></a><a href="#drafts">Drafts</a><a href="#moves"><span class="lg" data-my>2026 moves</span><span class="sm">Moves</span></a><a href="#rosters">Rosters</a>
+  <a href="#home">Home</a><a href="#seasons">Seasons</a><a href="#managers">Managers</a><a href="#h2h"><span class="lg">Head-to-head</span><span class="sm">H2H</span></a><a href="#records"><span class="lg">Record book</span><span class="sm">Records</span></a><a href="#unrucky"><span class="lg">Calvin&#39;s &ldquo;Unrucky&rdquo; Rankings</span><span class="sm">Unrucky</span></a><a href="#drafts">Drafts</a><a href="#moves"><span class="lg" data-my>2026 moves</span><span class="sm">Moves</span></a><a href="#rosters">Rosters</a>
 </div></nav>
 
 <style>
@@ -238,6 +238,30 @@ h3{font-size:22px}
 .trade .sides b{display:block;font:700 18px "Saira Condensed",sans-serif}
 .trade ul{margin:2px 0 0;padding-left:16px;font-size:14px}
 .trade .sw{color:var(--red);font-weight:700;padding-top:16px}
+</style>
+
+<section class="view" id="v-unrucky">
+  <div class="vh"><div><h2>Calvin&#39;s &ldquo;Unrucky&rdquo; Rankings</h2><p>Who the schedule robbed. Each week, every score is matched against every other score that week, as if you played the whole league. That all-play record gives your expected wins; luck is actual wins minus expected. Regular season only.</p></div><div class="chips row" id="uYears"></div></div>
+  <div class="ufind" id="uFind"></div>
+  <div class="scroll"><table class="ut" id="uTable"></table></div>
+  <div class="grid2" style="margin-top:28px">
+    <div class="panel"><h3>Unruckiest losses</h3><p class="sub" style="margin:0 0 8px">Big scores that still lost. "Beat" is how many of that week&#39;s other teams the score would have beaten.</p><div class="scroll"><table id="uBad"></table></div></div>
+    <div class="panel"><h3>Luckiest wins</h3><p class="sub" style="margin:0 0 8px">Low scores that still won.</p><div class="scroll"><table id="uGood"></table></div></div>
+  </div>
+</section>
+<style>
+.ufind{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.ufind div{background:var(--panel);border-radius:10px;padding:12px 14px}
+.ufind b{display:block;font:700 28px/1.05 "Saira Condensed",sans-serif}
+.ufind span{font-size:13px;color:var(--mute)}
+.ut td{vertical-align:middle}
+.lk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;min-width:150px;height:22px}
+.lk i{display:block;height:14px}
+.lk .neg{justify-self:end;background:var(--loss);border-radius:3px 0 0 3px}
+.lk .pos{justify-self:start;background:var(--win);border-radius:0 3px 3px 0}
+.lk .mid{border-left:1px solid var(--mute);height:22px;grid-column:2;grid-row:1}
+tr.cal td{background:color-mix(in srgb,var(--gold) 18%,transparent)}
+@media(max-width:600px){.ufind{grid-template-columns:minmax(0,1fr);gap:8px}.ufind div{padding:10px 12px}.ufind b{font-size:22px}.lk{min-width:56px}.ut .hm2,.ut th:last-child span{display:none}}
 </style>
 
 <section class="view" id="v-rosters">
@@ -513,10 +537,43 @@ function rosters(){
 }
 $('#roYear').addEventListener('change',()=>{$('#roMgr').value='';rosters()});$('#roMgr').addEventListener('change',rosters);
 
+/* ---------- unrucky ---------- */
+function luckData(years){
+  const T={},weeks={};
+  for(const g of G){if(g.k!=='reg'||!years.includes(g.y))continue;const k=g.y+'-'+g.w;(weeks[k]??=[]).push([g.a,g.as,g.bs,g],[g.b,g.bs,g.as,g])}
+  const losses=[],wins=[];
+  for(const rows of Object.values(weeks)){const n=rows.length-1;if(n<1)continue;
+    for(const[o,s,os,g]of rows){let beat=0;for(const r of rows)if(r[0]!==o){beat+=r[1]<s?1:r[1]===s?.5:0}
+      const t=T[o]??={o,w:0,l:0,t:0,aw:0,al:0,x:0,gp:0};t.gp++;t[s>os?'w':s<os?'l':'t']++;t.aw+=beat;t.al+=n-beat;t.x+=beat/n;
+      const e={o,s,os,g,beat,n,op:g.a===o?g.b:g.a};if(s<os)losses.push(e);else if(s>os)wins.push(e)}}
+  const rows=Object.values(T).map(t=>({...t,luck:t.w+t.t/2-t.x}));
+  return{rows,losses,wins};
+}
+function unrucky(){
+  const ys=YEARS.filter(y=>G.some(g=>g.y===y&&g.k==='reg'));
+  const sel=state.uyear??'all';
+  $('#uYears').innerHTML=[['all','All-time'],...ys.map(y=>[y,y])].map(([v,l])=>`<button class="chip" data-uy="${v}" aria-pressed="${String(v)===String(sel)}">${l}</button>`).join('');
+  const L=luckData(sel==='all'?ys:[+sel]);
+  const rows=L.rows.sort((a,b)=>a.luck-b.luck||a.o.localeCompare(b.o));
+  const max=Math.max(...rows.map(r=>Math.abs(r.luck)),1);
+  const worst=rows[0],best=rows.at(-1),cal=rows.find(r=>r.o==='Calvin');
+  const sw=v=>(v>=0?'+':'')+v.toFixed(1);
+  $('#uFind').innerHTML=`<div><b>${esc(worst.o)} ${sw(worst.luck)}</b><span>Unruckiest: ${sw(worst.luck).replace('-','')} fewer wins than their scores earned</span></div>
+    <div><b>${esc(best.o)} ${sw(best.luck)}</b><span>Luckiest: ${best.luck.toFixed(1)} more wins than their scores earned</span></div>
+    ${cal?`<div><b>Calvin ${sw(cal.luck)}</b><span>Ranked ${ord(rows.indexOf(cal)+1)} unruckiest of ${rows.length}</span></div>`:'<div><b>Calvin</b><span>Not in this season</span></div>'}`;
+  $('#uTable').innerHTML=`<thead><tr><th class="n">#</th><th>Manager</th><th class="n">Actual</th><th class="n hm2">All-play</th><th class="n">Expected W</th><th class="n">Luck</th><th><span class="sub">Unrucky &larr; &rarr; Lucky</span></th></tr></thead><tbody>${rows.map((r,i)=>{const w=Math.abs(r.luck)/max*100;
+    return `<tr${r.o==='Calvin'?' class="cal"':''}><td class="n">${i+1}</td><td>${mlink(r.o)}</td><td class="n">${rec(r.w,r.l,r.t)}</td><td class="n hm2">${(r.aw%1?r.aw.toFixed(1):r.aw)}-${(r.al%1?r.al.toFixed(1):r.al)} <span class="sub">(${p3(r.aw/(r.aw+r.al))})</span></td><td class="n">${r.x.toFixed(1)}</td><td class="n ${r.luck>=0?'w':'l'}">${sw(r.luck)}</td><td><div class="lk"><span class="mid"></span>${r.luck<0?`<i class="neg" style="width:${w}%;grid-column:1;grid-row:1"></i>`:`<i class="pos" style="width:${w}%;grid-column:2;grid-row:1"></i>`}</div></td></tr>`}).join('')}</tbody>`;
+  const when=g=>`${g.y} wk ${g.w}`;
+  const tb=(list,head)=>`<thead><tr><th>Manager</th><th class="n">Score</th><th class="n">Beat</th><th>${head}</th></tr></thead><tbody>${list.slice(0,10).map(e=>`<tr${e.o==='Calvin'?' class="cal"':''}><td>${mlink(e.o)}<span class="tm">${when(e.g)}</span></td><td class="n">${f2(e.s)}<span class="tm">vs ${f2(e.os)}</span></td><td class="n">${e.beat%1?e.beat.toFixed(1):e.beat} of ${e.n}</td><td>${mlink(e.op)}</td></tr>`).join('')}</tbody>`;
+  $('#uBad').innerHTML=tb([...L.losses].sort((a,b)=>b.beat/b.n-a.beat/a.n||b.s-a.s),'Lost to');
+  $('#uGood').innerHTML=tb([...L.wins].sort((a,b)=>a.beat/a.n-b.beat/b.n||a.s-b.s),'Won against');
+}
+$('#uYears').addEventListener('click',e=>{const b=e.target.closest('[data-uy]');if(b){const v=b.dataset.uy;state.uyear=v==='all'?'all':+v;unrucky()}});
+
 /* ---------- router ---------- */
 function centerChips(){for(const r of document.querySelectorAll('.view.on .chips.row')){const c=r.querySelector('[aria-pressed=true]');if(c&&r.scrollWidth>r.clientWidth)r.scrollLeft=c.offsetLeft-r.clientWidth/2+c.offsetWidth/2}}
 document.addEventListener('click',e=>{if(e.target.closest('.chip,[data-m],[data-y]'))requestAnimationFrame(centerChips)});
-const VIEWS={home:()=>{},seasons,managers,h2h,records,drafts,moves,rosters};
+const VIEWS={home:()=>{},seasons,managers,h2h,records,unrucky,drafts,moves,rosters};
 function route(){
   const v=VIEWS[location.hash.slice(1)]?location.hash.slice(1):'home';
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
