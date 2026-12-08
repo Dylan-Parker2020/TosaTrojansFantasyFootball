@@ -4,14 +4,47 @@ A website for the Tosa West Trojans fantasy football league's history, 2015 to t
 
 ## Tabs
 
-- **Home**: current season standings, next week's matchups, and the league's champions
+- **Home**: the playoff bracket, current season standings, next week's matchups, and the league's champions
 - **Seasons**: every season since 2016, with weekly scores, standings after each week, playoff brackets and final standings
-- **Managers**: career pages with records, titles, finishes by season, and records against every opponent
-- **Head-to-head**: a grid of every manager against every other, with the full game list for any pair
-- **Record book**: top-10 lists for scores, blowouts, close games, streaks and best seasons, plus a sortable all-time table
+- **Managers**: career pages with records, titles, luck, finishes by season, and records against every opponent
+- **Head-to-head**: a grid of every manager against every other, plus a full rivalry page for any pair
+- **Records**: top-10 lists for scores, blowouts, close games, streaks and best seasons, plus a sortable all-time table
+- **Calvin's "Unrucky" Rankings**: who the schedule has robbed (see below)
+- **Hall of Shame**: last-place finishes and the league's worst moments (see below)
 - **Drafts**: draft boards coloured by position, traded picks, and draft-slot results
 - **2026 moves**: every trade and FAAB pickup this season
 - **Rosters**: each manager's roster week by week for 2025 and 2026
+
+## Features explained
+
+### 1. Playoff bracket (Home)
+
+The top 8 make the winner's bracket, which is fixed: #8 vs #1 and #5 vs #4 meet in one semifinal, #6 vs #3 and #7 vs #2 in the other. Round 1 is NFL Week 15, the semifinals Week 16 and the championship Week 17.
+
+Until the regular season ends, the bracket is a projection: "if the season ended today", seeded from the current standings. Once the season recap has the playoff seeding and scores, the bracket switches to the real results and fills in each week. When the championship is decided, the champion appears here and that year's banner goes up at the top of the site.
+
+### 2. Hall of Shame
+
+- **Last-place banners**: the team that finished last each season, hung like the champion banners.
+- **Most last-place finishes**: who has finished last most often, and when.
+- **Week's lowest score, most times**: how many regular-season weeks each manager had the lowest score in the league.
+- **Lowest scores ever** and **worst beatdowns taken**: the worst single scores and biggest losing margins. These use regular-season games only, because some consolation playoff games were recorded as 0.00.
+- **Worst seasons**: the worst regular-season records, with points per game to break ties.
+- **#1 seeds who folded**: every top seed who didn't win the title, and where they went out.
+
+### 3. Calvin's "Unrucky" Rankings and luck stats
+
+Luck measures how much a manager's record differs from what their scores deserved.
+
+- **All-play record**: each week, a manager's score is compared with every other score that week, as if they had played the whole league. Beating 10 of 13 other teams counts as 10 all-play wins and 3 losses (a tie counts as half).
+- **Expected wins**: the share of the league a manager beat each week, added up over the season. Beating 10 of 13 teams is worth 0.77 expected wins that week.
+- **Luck**: actual wins minus expected wins. A negative number means a manager won fewer games than their scores deserved, so they were "unrucky". A positive number means they won more than they deserved.
+
+The rankings tab sorts managers from unruckiest to luckiest, all-time or for one season, and lists the unruckiest losses (big scores that still lost) and the luckiest wins (low scores that still won). Each manager's page also shows their all-time luck and all-play win %. In the Seasons tab, each week has a **Robbed this week** note for the highest score that lost and a **Got away with one** note for the lowest score that won. All luck numbers use regular-season games only.
+
+### 4. Rivalry pages (Head-to-head)
+
+Tap any square in the grid, or pick two managers from the menus under it, to see their full rivalry: the all-time series score, regular-season and playoff records, current and longest streaks, average score per meeting, each side's biggest win, the closest game, and every meeting with team names and scores. The swap button flips which manager is shown first. The page opens on the most-played rivalry in the league.
 
 ## Files
 
