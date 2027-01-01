@@ -1,10 +1,16 @@
 """Rebuild data.json for the Tosa West Trojans site from the league history folder.
 
-Usage: python scripts/build_data.py "<path to history folder>" data.json
+Usage: python scripts/build_data.py "<path to history folder>" data.json [--espn espn.json]
 
 The folder is the one kept in OneDrive: Season Recaps/*.docx,
 Draft Recaps and Draft Boards/*.xlsx and Rosters and Injuries/*.xlsx.
+
+With --espn, results pulled from ESPN by scripts/fetch_espn.py fill in whatever
+the season recap doesn't have yet (weeks with no scores, playoff seeding,
+empty playoff brackets). The recap always wins where it has a value.
 """
+import argparse
+import copy
 import glob
 import json
 import os
@@ -397,7 +403,133 @@ def weekly(path):
     return res
 
 
-def main(src, out):
+# ---------------- ESPN ----------------
+def _pair(g, a=0, b=3):
+    return frozenset((g[a], g[b]))
+
+
+def _oriented(g, o, a=0, sa=1, b=3, sb=4):
+    """Scores of game g as (score of owner o, score of the other side)."""
+    return (g[sa], g[sb]) if g[a] == o else (g[sb], g[sa])
+
+
+def _fill_scores(recap_rows, espn_rows, a, sa, b, sb, where):
+    """Fill null recap scores from the matching ESPN game; warn on disagreements. Returns True if anything changed."""
+    by_pair = {_pair(g, a, b): g for g in espn_rows}
+    changed = False
+    for g in recap_rows:
+        e = by_pair.get(_pair(g, a, b))
+        if not e:
+            continue
+        es = _oriented(e, g[a], a, sa, b, sb)
+        et = (e[a + 2], e[b + 2]) if e[a] == g[a] else (e[b + 2], e[a + 2])
+        for idx, val in ((a + 2, et[0]), (b + 2, et[1])):
+            if not g[idx] and val:
+                g[idx] = val
+        for idx, val in ((sa, es[0]), (sb, es[1])):
+            if val is None:
+                continue
+            if g[idx] is None:
+                g[idx] = val
+                changed = True
+            elif abs(g[idx] - val) > 0.5:
+                print(f'WARNING: {where}: recap has {g[a]} {g[sa]} - {g[b]} {g[sb]}, '
+                      f'ESPN has {g[a]} {es[0]} - {g[b]} {es[1]}; keeping the recap')
+                break
+    return changed
+
+
+def _win_pct(t):
+    gp = (t.get('w') or 0) + (t.get('l') or 0) + (t.get('t') or 0)
+    return ((t.get('w') or 0) + 0.5 * (t.get('t') or 0)) / gp if gp else 0
+
+
+def merge_espn(seasons, espn):
+    """Merge ESPN results into seasons in place (recap is authoritative). Returns the list of weeks filled.
+
+    Only empty spots are filled: null scores and blank team names in games the recap
+    already lists (matched by owner pair), weeks the recap doesn't have at all,
+    an empty playoff seeding and empty playoff brackets. Anything with an owner
+    the site doesn't know (a name scripts/espn_owners.json should map) is skipped.
+    """
+    y = str(espn['season'])
+    teams = espn.get('teams') or {}
+    known = set(FULL.values())
+    unknown = set()
+
+    def ok(owners):
+        bad = {o for o in owners if o not in known}
+        unknown.update(bad)
+        return not bad
+
+    if y not in seasons:
+        if not any(w.get('final') for w in espn.get('weeks') or []):
+            print(f'Season {y} has no recap and no finished ESPN weeks yet; nothing to add')
+            return []
+        print(f'Season {y} has no recap yet; building it from ESPN')
+        seasons[y] = {"label": "", "teams": len(teams), "stats": [], "weeks": [], "po": [],
+                      "div": {}, "seed": [], "final": []}
+    s = seasons[y]
+    filled = []
+    rs_weeks = espn.get('regularSeasonWeeks')
+    weeks = {w['w']: w for w in s['weeks']}
+    for ew in espn.get('weeks') or []:
+        n = ew['w']
+        if not ew.get('final') or (rs_weeks and n > rs_weeks) or not ew.get('g'):
+            continue
+        rows = [list(g) for g in ew['g'] if ok((g[0], g[3]))]
+        rw = weeks.get(n)
+        if rw is None or not rw['g']:
+            if len(rows) < len(ew['g']):
+                print(f'WARNING: {y} week {n}: skipped, ESPN has owners the site does not know')
+                continue
+            if rw is None:
+                weeks[n] = {"w": n, "g": rows, "n": []}
+            else:
+                rw['g'] = rows
+            filled.append(n)
+        elif _fill_scores(rw['g'], rows, 0, 1, 3, 4, f'{y} week {n}'):
+            filled.append(n)
+    s['weeks'] = [weeks[n] for n in sorted(weeks)]
+
+    done = espn.get('regularSeasonComplete')
+    if not s['seed'] and done and teams:
+        ts = list(teams.values())
+        if ok(t.get('owner') for t in ts):
+            seeded = sorted((t for t in ts if t.get('seed') is not None), key=lambda t: t['seed'])
+            rest = sorted((t for t in ts if t.get('seed') is None),
+                          key=lambda t: (-_win_pct(t), -(t.get('pf') or 0)))
+            s['seed'] = [[t['owner'], t.get('name', ''), t.get('w'), t.get('l'), t.get('t'), t.get('pf'), t.get('pa')]
+                         for t in seeded + rest]
+        else:
+            print(f'WARNING: {y} playoff seeding not filled, ESPN has owners the site does not know')
+
+    rounds = {p['r']: p for p in s['po']}
+    for ep in espn.get('playoffs') or []:
+        rp = rounds.get(ep['r'])
+        for k in ('wb', 'wcl', 'cl'):
+            eg = [list(g) for g in ep.get(k) or []]
+            if not eg:
+                continue
+            if rp and rp.get(k):
+                _fill_scores(rp[k], [g for g in eg if ok((g[0], g[4]))], 0, 1, 4, 5,
+                             f'{y} playoff round {ep["r"]} ({k})')
+            elif not done:
+                continue  # ESPN's bracket is only a projection until the regular season ends
+            elif not ok(o for g in eg for o in (g[0], g[4])):
+                print(f'WARNING: {y} playoff round {ep["r"]} ({k}) not filled, ESPN has owners the site does not know')
+            else:
+                if rp is None:
+                    rp = rounds[ep['r']] = {"r": ep['r'], "nfl": ep.get('nfl')}
+                rp[k] = eg
+    s['po'] = [rounds[r] for r in sorted(rounds)]
+    if unknown:
+        print(f'::warning::ESPN owners not known to the site: {", ".join(sorted(unknown))}. '
+              f'Their games were skipped; map them in scripts/espn_owners.json')
+    return filled
+
+
+def main(src, out, espn_path=None):
     recap_files = find(src, '* Season.docx')
     if not recap_files:
         sys.exit(f'No "<year> Season.docx" files found under {src}')
@@ -417,13 +549,42 @@ def main(src, out):
         "movesYear": moves_year, "trades2026": trades, "faab2026": faab,
         "weekly": {y: weekly(p) for y, p in sorted(rf.items(), reverse=True)},
     }
+    if espn_path:
+        try:
+            with open(espn_path, encoding='utf-8') as fh:
+                espn = json.load(fh)
+            merged = copy.deepcopy(seasons)  # only keep the merge if it all works
+            filled = merge_espn(merged, espn)
+            seasons.clear()
+            seasons.update(merged)
+            data["espn"] = {"season": espn['season'], "fetched": espn.get('fetched'), "weeksFromEspn": filled}
+            print(f'ESPN {espn["season"]}: filled weeks {filled or "none"}')
+        except (OSError, ValueError, KeyError, TypeError, IndexError) as e:
+            print(f'::warning::Could not use ESPN results from {espn_path}: {e!r}; building from the recaps only')
     games = sum(len(w['g']) for s in seasons.values() for w in s['weeks'])
     if games < 500:
         sys.exit(f'Only {games} games found; refusing to overwrite {out}')
+    if 'espn' in data:
+        # Don't republish the site just because ESPN was checked again: if nothing
+        # else changed since the last build, keep the last fetch time.
+        try:
+            with open(out, encoding='utf-8') as fh:
+                old = json.load(fh)
+            new = json.loads(json.dumps(data, ensure_ascii=False))
+            if old.get('espn') and {**old, 'espn': {**old['espn'], 'fetched': None}} == \
+                    {**new, 'espn': {**new['espn'], 'fetched': None}}:
+                data['espn']['fetched'] = old['espn']['fetched']
+        except (OSError, ValueError, AttributeError):
+            pass
     with open(out, 'w', encoding='utf-8') as fh:
         json.dump(data, fh, ensure_ascii=False, separators=(',', ':'))
     print(f'Wrote {out}: {len(seasons)} seasons, {games} regular-season games')
 
 
 if __name__ == '__main__':
-    main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else 'data.json')
+    ap = argparse.ArgumentParser(description='Rebuild data.json from the league history folder.')
+    ap.add_argument('src', help='league history folder')
+    ap.add_argument('out', nargs='?', default='data.json')
+    ap.add_argument('--espn', help='espn.json from scripts/fetch_espn.py (optional)')
+    a = ap.parse_args()
+    main(a.src, a.out, a.espn)

@@ -63,6 +63,8 @@ Tap any square in the grid, or pick two managers from the menus under it, to see
 
 - `index.html`: the page itself (layout, styling and code)
 - `data.json`: the league data, taken from the season recaps, stat books, draft boards and roster sheets
+- `exports/`: spreadsheets of each season's results as ESPN has them, saved by the weekly update
+- `scripts/`: the weekly update's scripts (OneDrive download, ESPN download, data rebuild, spreadsheet export)
 
 All records and head-to-head numbers are worked out in the page from the game scores in `data.json`.
 
@@ -83,9 +85,43 @@ To publish it, turn on GitHub Pages for this repository (Settings → Pages → 
 `.github/workflows/update-data.yml` runs every Tuesday at 6:00am and 5:00pm Central (and on demand from the Actions tab with **Run workflow**). It:
 
 1. downloads the league history folder from OneDrive (`scripts/fetch_onedrive.py`),
-2. rebuilds `data.json` from the recaps and spreadsheets (`scripts/build_data.py`),
-3. commits `data.json` if anything changed, which republishes the site.
+2. downloads this season's results straight from ESPN (`scripts/fetch_espn.py`),
+3. rebuilds `data.json` from the recaps and spreadsheets, filling in from ESPN whatever the recap doesn't have yet (`scripts/build_data.py`),
+4. saves ESPN's results as a spreadsheet in the `exports` folder (`scripts/export_espn_xlsx.py`),
+5. commits `data.json` and `exports` if anything changed, which republishes the site.
 
 Keep the recap docs in their usual layout (headings like "NFL Week 5", "Post-Week 5 Standings", "Playoff Seeding", "Final Standings") so the rebuild can read them.
 
-To rebuild locally: `python scripts/build_data.py "<history folder>" data.json`
+### Scores from ESPN
+
+The ESPN step means the site keeps up even in weeks when the recap hasn't been typed in yet.
+
+- **The recap stays in charge.** ESPN only fills gaps: weeks the recap has no scores for, the playoff seeding once ESPN's regular season is over, and playoff brackets the recap hasn't filled in. Anything already in the recap is kept. If a recap score and ESPN's differ by more than half a point, the run log prints a warning and the recap's score is used.
+- **If ESPN doesn't work** (ESPN is down, or the cookies below have expired), the run shows a yellow warning in the Actions tab and the update carries on with the OneDrive files alone.
+- **Owner names:** ESPN's owners are matched to the first names used on the site. If the run log says an ESPN owner isn't known to the site, add them to `scripts/espn_owners.json` (the log shows the team ID to use). Until then their games are left for the recap to fill in.
+
+It needs these repository secrets (Settings → Secrets and variables → Actions → New repository secret):
+
+| Secret | Needed? | Where to find it |
+|---|---|---|
+| `ESPN_LEAGUE_ID` | Always | The `leagueId=` number in your league's ESPN address |
+| `ESPN_S2` | Private leagues only | Sign in at fantasy.espn.com, open the browser's developer tools and go to Storage (Application in Chrome) → Cookies → fantasy.espn.com; copy the value of `espn_s2` |
+| `ESPN_SWID` | Private leagues only | Same place; copy the value of `SWID`, including the curly brackets |
+
+ESPN's cookies expire from time to time. If the ESPN warning starts showing up every week, copy `espn_s2` and `SWID` again and update the two secrets. Without `ESPN_LEAGUE_ID` the ESPN step is skipped and the site updates from OneDrive as before.
+
+### ESPN results spreadsheet
+
+Each run that reaches ESPN saves `exports/<season> ESPN Results.xlsx` in this repository (open the `exports` folder on GitHub and click **Download**). It has a **Standings** sheet (seed, owner, team, W-L-T, PF, PA), a **Week N** sheet for every week laid out like the recap matchup tables, and a **Playoffs** sheet. Weeks that aren't finished yet show the matchups with blank scores. Copy what you need into the stats workbook.
+
+### Rebuilding locally
+
+`python scripts/build_data.py "<history folder>" data.json`
+
+To include ESPN's results, fetch them first and pass them in (set `ESPN_LEAGUE_ID`, and for a private league `ESPN_S2` and `ESPN_SWID`, as environment variables first):
+
+```
+python scripts/fetch_espn.py espn.json
+python scripts/build_data.py "<history folder>" data.json --espn espn.json
+python scripts/export_espn_xlsx.py espn.json exports
+```

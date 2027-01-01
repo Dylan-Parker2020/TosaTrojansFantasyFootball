@@ -60,19 +60,59 @@ jobs:
           ONEDRIVE_SHARE_URL: ${{ secrets.ONEDRIVE_SHARE_URL }}
         run: python scripts/fetch_onedrive.py "$RUNNER_TEMP/history"
 
+      # Pull this season's results straight from ESPN. If ESPN is down or the
+      # cookies have expired, this step fails (shown in yellow) but the
+      # OneDrive update below still runs without it.
+      - name: Download this season's results from ESPN
+        id: espn
+        continue-on-error: true
+        env:
+          ESPN_LEAGUE_ID: ${{ secrets.ESPN_LEAGUE_ID }}
+          ESPN_S2: ${{ secrets.ESPN_S2 }}
+          ESPN_SWID: ${{ secrets.ESPN_SWID }}
+        run: python scripts/fetch_espn.py "$RUNNER_TEMP/espn.json"
+
+      - name: Check the ESPN results
+        id: espncheck
+        env:
+          OUTCOME: ${{ steps.espn.outcome }}
+        run: |
+          if [ "$OUTCOME" = "success" ] && [ -s "$RUNNER_TEMP/espn.json" ]; then
+            echo "have=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "have=false" >> "$GITHUB_OUTPUT"
+            rm -f "$RUNNER_TEMP/espn.json"
+            if [ "$OUTCOME" = "failure" ]; then
+              echo "::warning title=ESPN results not downloaded::The ESPN step failed, so this update used the OneDrive recaps only. If the league is private, ESPN_S2 and ESPN_SWID may have expired: copy them again from your browser into the repository secrets."
+            else
+              echo "::warning title=ESPN results not downloaded::No ESPN results this run (is the ESPN_LEAGUE_ID secret set?), so this update used the OneDrive recaps only."
+            fi
+          fi
+
       - name: Rebuild data.json
-        run: python scripts/build_data.py "$RUNNER_TEMP/history" data.json
+        run: |
+          if [ "${{ steps.espncheck.outputs.have }}" = "true" ]; then
+            python scripts/build_data.py "$RUNNER_TEMP/history" data.json --espn "$RUNNER_TEMP/espn.json"
+          else
+            python scripts/build_data.py "$RUNNER_TEMP/history" data.json
+          fi
+
+      - name: Export ESPN results to a spreadsheet
+        if: steps.espncheck.outputs.have == 'true'
+        continue-on-error: true
+        run: python scripts/export_espn_xlsx.py "$RUNNER_TEMP/espn.json" exports
 
       - name: Publish if anything changed
         id: commit
         run: |
-          if git diff --quiet -- data.json; then
+          git add data.json
+          if [ -d exports ]; then git add -A exports; fi
+          if git diff --cached --quiet; then
             echo "No changes since the last update."
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add data.json
             git commit -m "Data update"
             git push
             echo "changed=true" >> "$GITHUB_OUTPUT"
